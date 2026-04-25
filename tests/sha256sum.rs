@@ -30,3 +30,23 @@ fn hashes_messages_larger_than_one_block() {
         "68cd07733b3b97926512d4bbe9b660bb5beff0675579833a52e6e059557d57f6"
     );
 }
+
+#[test]
+fn hashes_incremental_updates() {
+    let message = "hello world".repeat(10_000);
+    let mut hasher = Sha256::new();
+
+    for chunk in message.as_bytes().chunks(17) {
+        hasher.update(chunk);
+    }
+
+    assert_eq!(hasher.finalize(), sha256(message.as_bytes()));
+}
+
+#[test]
+fn hashes_reader_streams() {
+    let message = "abc123".repeat(20_000);
+    let hash = sha256_reader_hex(std::io::Cursor::new(message.as_bytes())).unwrap();
+
+    assert_eq!(hash, sha256_hex(message.as_bytes()));
+}
