@@ -1,6 +1,6 @@
 use super::*;
 
-include!(concat!(env!("CARGO_MANIFEST_DIR"), "/sha256sum.rs"));
+include!(concat!(env!("OUT_DIR"), "/sha256sum.rs"));
 
 struct Sha256;
 

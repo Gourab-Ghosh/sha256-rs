@@ -7,6 +7,27 @@ enum BuildError {
     EnvVar(std::env::VarError),
 }
 
+impl std::fmt::Display for BuildError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            BuildError::Io(error) => write!(f, "I/O error: {error}"),
+            BuildError::EnvVar(error) => write!(f, "Environment variable error: {error}"),
+        }
+    }
+}
+
+impl From<std::io::Error> for BuildError {
+    fn from(error: std::io::Error) -> Self {
+        BuildError::Io(error)
+    }
+}
+
+impl From<std::env::VarError> for BuildError {
+    fn from(error: std::env::VarError) -> Self {
+        BuildError::EnvVar(error)
+    }
+}
+
 fn generate_primes<const N: usize>() -> [u32; N] {
     if N == 0 {
         return [0; N];
@@ -50,7 +71,7 @@ fn main() -> Result<(), BuildError> {
         .collect::<Vec<_>>();
 
     std::fs::write(
-        Path::new(&std::env::var("CARGO_MANIFEST_DIR").map_err(BuildError::EnvVar)?).join("sha256sum.rs"),
+        Path::new(&std::env::var("OUT_DIR")?).join("sha256sum.rs"),
         format!(
             "const INITIAL_HASH_VALUES: [u32; 8] = {:#?};\nconst ROUND_CONSTANTS: [u32; 64] = {:#?};",
             initial_hash_values, round_constants
