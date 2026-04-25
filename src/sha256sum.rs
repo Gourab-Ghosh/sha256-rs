@@ -111,9 +111,3 @@ pub fn sha256(message: &[u8]) -> [u8; 32] {
 pub fn sha256_hex(message: &[u8]) -> String {
     sha256(message).iter().map(|b| format!("{b:02x}")).collect()
 }
-
-pub fn test() {
-    let string = "hello world".repeat(100);
-    // let string = "hello world".repeat(100);
-    println!("{}", sha256_hex(string.as_bytes()));
-}
